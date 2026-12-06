@@ -37,7 +37,7 @@ Experiments use the public NinaPro databases DB2 and DB4 (http://ninapro.hevs.ch
 
 QI Zumin, ZHANG Zhao, CHEN Zixiang, XI Jianing, SHI Wen.
 Length-adaptive reconstruction of wearable sEMG gaps: cheap interpolation where it suffices, event-level foundation-model repair where it does not.
-*Measurement*, under review, 2026.
+Manuscript in preparation for submission to *IEEE Sensors Journal*, 2026.
 
 ## License
 
