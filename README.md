@@ -17,9 +17,47 @@ A gap relocates information rather than destroying it: repair is an allocation o
 4. **Selection.** Three rank scores, point proximity, synchronous agreement and event mismatch, are summed; the candidate with the lowest rank sum advances.
 5. **Seam.** A C1 seam constraint continues the observed step at both boundaries, so the repaired segment joins the recorded flanks without a shoulder.
 
-## Code availability
+## Run the examples
 
-After manuscript submission, we plan to release the SPARE inference code, the minimal configuration for running it, and two or three small examples with instructions.
+Use Python 3.11 in a fresh environment. The commands run on a CPU. The first long-gap run downloads the public Chronos-2 checkpoint (about 478 MB) to the Hugging Face cache.
+
+```sh
+git clone https://github.com/zizou-6/SPARE.git
+cd SPARE
+python -m pip install -r requirements.txt && python spare.py --demo
+```
+
+In Windows PowerShell 5, run the two commands on the last line separately. For offline use, pass `--model-dir PATH` pointing to a local copy of [amazon/chronos-2](https://huggingface.co/amazon/chronos-2) at revision `29ec3766d36d6f73f0696f85560a422f50e8498c`. The short-gap route uses NumPy and SciPy alone.
+
+```mermaid
+flowchart LR
+    A["12-channel recording with a gap"] --> B{"Observed anchors?"}
+    B -->|No| Z["Zero fill and flag"]
+    B -->|Yes| C{"Gap length"}
+    C -->|"1–4 samples"| D["Interpolate"]
+    C -->|"5+ samples"| E{"Extended context available?"}
+    E -->|Yes| F["Four parents → candidate selection → seam correction"]
+    E -->|No| G["Local AR bridge"]
+```
+
+## Inputs and outputs
+
+Supply a NumPy `.npy` array of normalized sEMG sampled at 2 kHz, with shape `(time, 12)`. Represent missing samples with `NaN`. Set `--start` to the zero-based start of the 240-sample output window. Observed values are preserved. Each route record identifies the channel, window-relative start, exclusive end, and operation.
+
+```sh
+python spare.py recording.npy --start 480 --output repaired.npy
+```
+
+The long branch uses 516 samples on each side of the gap, including four for lagged covariates. It needs visible target context and at least one other lead observed throughout the gap. The example interface supports long-branch gaps up to 180 samples, leaving room for both spectral flanks. A stable `--key` determines the phase used by the spectral parent.
+
+Both examples are synthetic mixtures of sinusoids. Each archive contains the input recording (`observed`), the window offset (`start`), and the corresponding repaired samples (`expected_gap`). The example runner reads only the recording and window offset. Channel and sample indices below are zero-based.
+
+| Input | Channel | Missing samples in window | Route | First three output values |
+| --- | ---: | --- | --- | --- |
+| [Short gap](examples/short.npz) | 2 | 119–121 | Linear | −0.26522, −0.12320, 0.01883 |
+| [Long gap](examples/long.npz) | 5 | 96–143 | Candidate bank and seam | −0.20434, 0.20565, 0.51547 |
+
+The examples use analytical coefficients defined in `example_parameters()`. The paper used fold-specific calibration. To use your own coefficients, pass `--parameters path/to/parameters.npz` with the same array names and shapes. The examples demonstrate inference on individual windows.
 
 ## Data
 
@@ -32,7 +70,7 @@ The experiments reported in the manuscript use the public [NinaPro DB2 dataset](
   author = {Qi, Zumin and Zhang, Zhao and Chen, Zixiang and Kong, Yuanyuan and Li, Tingxu and Shi, Wen and Xi, Jianing},
   title  = {{SPARE}: Seam-Constrained Parent-Bank Allocation for Length-Adaptive {sEMG} Gap Reconstruction},
   year   = {2026},
-  note   = {Manuscript prepared for IEEE Sensors Journal}
+  note   = {Manuscript submitted to IEEE Sensors Journal}
 }
 ```
 
