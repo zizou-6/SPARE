@@ -42,4 +42,5 @@ Code: MIT. Documentation and figures: CC BY 4.0.
 
 ## Contact
 
-xjn@gzhmu.edu.cn
+- Jianing Xi: <xjn@gzhmu.edu.cn>
+- Zumin Qi: <2024161082@stu.gzhmu.edu.cn>
