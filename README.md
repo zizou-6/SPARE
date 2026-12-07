@@ -13,31 +13,28 @@ A gap relocates information rather than destroying it: repair is an allocation o
 
 1. **Routing.** Each window is routed by its longest contiguous run L, with a threshold theta that is measured rather than assumed. Anchored runs with L at or below theta are filled by linear interpolation. Longer anchored runs enter the reconstruction path. A missing anchor on either side triggers zero filling and a fallback flag.
 2. **Parents.** Four forecasts read the same gap: a bidirectional foundation-model forecast, the synchronous conditional mean of the other eleven leads, its rank-mapped counterpart, and a per-lead statistical forecast.
-3. **Candidate bank.** Four parents, one spectral splice, twelve pairwise blends and seventeen rescalings give 34 candidates.
+3. **Candidate bank.** SPARE builds a bank of candidate waveforms for the missing segment.
 4. **Selection.** Three rank scores, point proximity, synchronous agreement and event mismatch, are summed; the candidate with the lowest rank sum advances.
 5. **Seam.** A C1 seam constraint continues the observed step at both boundaries, so the repaired segment joins the recorded flanks without a shoulder.
 
-![Figure 1](docs/fig1_method.png)
+## Code availability
 
-## Status
-
-The reference implementation and a demonstration example are added after submission. The repository will host:
-
-- the pipeline itself: routing, the four parents, the candidate bank, the rank-sum selector and the seam operator,
-- the frozen configuration needed to run it,
-- one demonstration example: a few recorded traces and the script that runs them end to end.
-
-The repository is a reference for the method, not a benchmark release. Until the code is in, this README is the fixed entry point.
+After manuscript submission, we plan to release the SPARE inference code, the minimal configuration for running it, and two or three small examples with instructions.
 
 ## Data
 
-Experiments use the public NinaPro databases DB2 and DB4 (http://ninapro.hevs.ch/). No new human data were collected for this work.
+The experiments reported in the manuscript use the public [NinaPro DB2 dataset](https://ninapro.hevs.ch/instructions/DB2.html). No new human data were collected for this study.
 
 ## Citation
 
-QI Zumin, ZHANG Zhao, CHEN Zixiang, XI Jianing, SHI Wen.
-Length-adaptive reconstruction of wearable sEMG gaps: cheap interpolation where it suffices, event-level foundation-model repair where it does not.
-Manuscript in preparation for submission to *IEEE Sensors Journal*, 2026.
+```bibtex
+@unpublished{qi2026spare,
+  author = {Qi, Zumin and Zhang, Zhao and Chen, Zixiang and Kong, Yuanyuan and Li, Tingxu and Shi, Wen and Xi, Jianing},
+  title  = {{SPARE}: Seam-Constrained Parent-Bank Allocation for Length-Adaptive {sEMG} Gap Reconstruction},
+  year   = {2026},
+  note   = {Manuscript prepared for IEEE Sensors Journal}
+}
+```
 
 ## License
 
